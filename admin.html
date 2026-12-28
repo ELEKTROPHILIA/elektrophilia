@@ -15,12 +15,14 @@ li{margin:14px 0}li button{width:auto;margin-right:8px}[hidden]{display:none}
   <div id="campos"></div>
   <button id="guardar">Guardar</button><button id="limpiar">Cancelar edición</button>
   <ul id="lista"></ul>
+  <h2>Mensajes recibidos</h2><button id="ver">Actualizar mensajes</button><ul id="mensajes"></ul>
+  <h2>Chat</h2><button id="verChat">Actualizar chat</button><ul id="chatLista"></ul>
   <button id="salir">Cerrar sesión</button>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
-const CAMPOS={estaciones:["nombre","genero","url"],eventos:["titulo","tipo","fecha","texto","costo","contacto"],productos:["nombre","precio","texto","contacto"],alianzas:["nombre","tipo","texto","enlace"],portadas:["seccion"]};
+const CAMPOS={estaciones:["nombre","genero","url"],eventos:["titulo","tipo","fecha","texto","costo","contacto"],productos:["nombre","precio","texto","contacto"],alianzas:["nombre","tipo","texto","enlace"],portadas:["seccion"],videos:["titulo","enlace","descripcion","chat"]};
 const $=id=>document.getElementById(id);
 let editando=null;
 const aviso=t=>{$("aviso").textContent=t;$("aviso").hidden=!t};
@@ -58,6 +60,13 @@ function formulario(datos={}){
   window.onpaste=e=>{const f=e.clipboardData.files[0];if(f){e.preventDefault();subir(f)}};
   const nota=document.createElement("p");nota.textContent="También puedes arrastrar la foto aquí, o copiarla y pegarla (Ctrl+V o ⌘V).";
   $("campos").append(url,foto,nota);
+  if($("seccion").value==="videos"){
+    url.remove();foto.remove();nota.remove();
+    const sel=document.createElement("select");sel.name="chat";sel.setAttribute("aria-label","Chat en vivo");
+    sel.add(new Option("Chat desactivado","no"));sel.add(new Option("Chat activado","si"));
+    sel.value=datos.chat==="si"?"si":"no";
+    $("campos").querySelector("input[name=chat]").replaceWith(sel);
+  }
 }
 async function cargar(){
   const {data,error}=await db.from("contenido").select().eq("seccion",$("seccion").value).order("id");
@@ -74,12 +83,36 @@ async function cargar(){
     return li;
   }));
 }
+async function mensajes(){
+  const {data,error}=await db.from("mensajes").select().order("id",{ascending:false});
+  if(error)return aviso("No se pudieron cargar los mensajes: "+error.message);
+  $("mensajes").replaceChildren(...data.map(m=>{
+    const li=document.createElement("li");li.style.whiteSpace="pre-wrap";
+    li.append(`${new Date(m.creado).toLocaleString("es-MX")}\n${m.correo} ${m.telefono||""}\n${m.comentario}\n`,
+      boton("Borrar",async e=>{
+        if(e.target.textContent==="Borrar"){e.target.textContent="Confirmar borrado";return}
+        await db.from("mensajes").delete().eq("id",m.id);mensajes();
+      }));
+    return li;
+  }));
+}
 function reiniciar(){editando=null;formulario();cargar()}
-function mostrar(dentro){$("login").hidden=dentro;$("panel").hidden=!dentro;if(dentro)reiniciar()}
+function mostrar(dentro){$("login").hidden=dentro;$("panel").hidden=!dentro;if(dentro){reiniciar();mensajes()}}
+$("ver").onclick=mensajes;
+async function moderar(){
+  const {data,error}=await db.from("chat").select().order("id",{ascending:false}).limit(100);
+  if(error)return aviso("No se pudo cargar el chat: "+error.message);
+  $("chatLista").replaceChildren(...data.map(m=>{
+    const li=document.createElement("li");
+    li.append(m.nombre+": "+m.texto+" ",boton("Borrar",async()=>{await db.from("chat").delete().eq("id",m.id);moderar()}));
+    return li;
+  }));
+}
+$("verChat").onclick=moderar;
 Object.keys(CAMPOS).forEach(s=>$("seccion").add(new Option(s,s)));
 $("seccion").onchange=reiniciar;$("limpiar").onclick=reiniciar;
 $("guardar").onclick=async()=>{
-  const datos=Object.fromEntries([...$("campos").querySelectorAll("input:not([type=file])")].map(i=>[i.name,i.value.trim()]));
+  const datos=Object.fromEntries([...$("campos").querySelectorAll("input:not([type=file]),select")].map(i=>[i.name,i.value.trim()]));
   if(!Object.values(datos)[0])return aviso("Escribe al menos el nombre o título");
   const fila={seccion:$("seccion").value,datos};
   const q=editando?db.from("contenido").update(fila).eq("id",editando):db.from("contenido").insert(fila);
