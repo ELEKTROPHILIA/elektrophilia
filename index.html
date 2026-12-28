@@ -42,6 +42,9 @@ dialog input,dialog textarea{display:block;width:100%;font:inherit;padding:10px;
 h1{animation:none}
 #logo{display:block;width:100%;height:auto;transform:scale(calc(1 + var(--beat,0)*.07));filter:drop-shadow(0 0 calc(6px + var(--beat,0)*34px) var(--acc))}
 .ritmo .eq i{animation:none}
+h1{position:relative}
+#rayos{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(90deg,#000 12%,transparent 24%,transparent 76%,#000 88%);mask-image:linear-gradient(90deg,#000 12%,transparent 24%,transparent 76%,#000 88%)}
+.ritmo #rayos{opacity:calc(.15 + var(--beat,0));filter:brightness(2.2) drop-shadow(0 0 14px #8b5cff);transform:scale(calc(1 + var(--beat,0)*.14))}
 </style>
 </head>
 <body>
@@ -178,7 +181,7 @@ ALIANZAS.forEach(x=>{const c=el("article","","item");c.append(el("h3",x.nombre),
   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const audio=document.getElementById("audio"),barras=[...document.querySelectorAll(".eq i")];
   const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-  let ctx,an,datos,sonando=false,cuadro;
+  let ctx,an,datos,sonando=false,cuadro,media=0;
   // ¿El servidor permite analizar el audio? Si no, se usa un pulso simulado.
   if(!ios){
     const c=new AbortController();
@@ -193,12 +196,16 @@ ALIANZAS.forEach(x=>{const c=el("article","","item");c.append(el("h3",x.nombre),
       ctx.createMediaElementSource(audio).connect(an);an.connect(ctx.destination);
     });
   }
+  const logo=document.getElementById("logo"),rayos=logo.cloneNode();
+  rayos.id="rayos";rayos.alt="";logo.after(rayos);
   function mover(t){
     let golpe;
-    if(an){an.getByteFrequencyData(datos);golpe=Math.pow((datos[0]+datos[1]+datos[2]+datos[3])/1020,3)}
+    if(an){an.getByteFrequencyData(datos);const bajo=(datos[0]+datos[1]+datos[2]+datos[3])/1020;
+      media=media*.92+bajo*.08;golpe=Math.min(1,Math.max(0,bajo-media)*7)}
     else golpe=Math.pow(1-(t%469)/469,3); // 128 pulsos por minuto
     document.body.style.setProperty("--beat",golpe.toFixed(3));
     barras.forEach((b,i)=>{const v=an?datos[i+1]/255:.2+golpe*.5+.3*Math.abs(Math.sin(t/180+i));b.style.transform=`scaleY(${Math.max(.08,v)})`});
+    if(location.search.includes("prueba"))document.getElementById("ahora").textContent=an?"Modo: audio real":"Modo: pulso fijo";
     if(sonando)cuadro=requestAnimationFrame(mover);
   }
   function parar(){sonando=false;cancelAnimationFrame(cuadro);document.body.classList.remove("ritmo");document.body.style.removeProperty("--beat");barras.forEach(b=>b.style.transform="")}
