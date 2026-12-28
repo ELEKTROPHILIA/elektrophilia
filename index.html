@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELEKTROPHILIA</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Unbounded:wght@700&family=Rubik+Glitch&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#12022b;--ink:#f6eaff;--card:#220849;--acc:#e04bff;--cian:#3df5ff;--line:#e04bff55;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Space Grotesk',system-ui,sans-serif;padding-bottom:120px}
+header,section{max-width:900px;margin:auto;padding:28px 20px}
+nav{display:flex;gap:18px;flex-wrap:wrap}a{color:inherit}
+h1,h2,h3{font-family:'Unbounded',system-ui,sans-serif;line-height:1.15}
+h1{overflow-wrap:anywhere;font-size:clamp(1.5rem,7vw,4.2rem);margin:40px 0 10px;text-shadow:0 0 8px var(--acc),0 0 30px var(--acc)}
+h2{font-size:1.6rem;margin:0 0 14px;color:var(--cian);text-shadow:0 0 12px var(--cian)}
+.eq{display:flex;align-items:flex-end;gap:5px;height:60px}
+.eq i{flex:1;height:100%;background:linear-gradient(var(--cian),var(--acc));transform-origin:bottom;transform:scaleY(.15)}
+.sonando .eq i{animation:eq .7s ease-in-out infinite alternate}
+.eq i:nth-child(3n){animation-delay:-.3s}.eq i:nth-child(4n){animation-delay:-.55s}
+@keyframes eq{to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.eq i{animation:none!important}}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;margin-top:12px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+.row:hover{box-shadow:0 0 18px var(--acc)}.row p{margin:0}
+button,.btn{font:inherit;font-weight:700;background:var(--acc);color:#12022b;border:0;border-radius:4px;padding:9px 18px;cursor:pointer;text-decoration:none;white-space:nowrap;box-shadow:0 0 14px var(--acc)}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chips button{background:transparent;color:var(--ink);border:1px solid var(--acc);box-shadow:none}
+.chips button[aria-pressed=true]{background:var(--cian);border-color:var(--cian);color:#12022b;box-shadow:0 0 14px var(--cian)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.item{background:var(--card);padding:18px;border-top:3px solid var(--cian)}
+#player{position:fixed;inset:auto 0 0;background:var(--card);border-top:2px solid var(--acc);box-shadow:0 0 24px var(--acc);padding:10px 20px}
+#player p{margin:0 0 4px}audio{width:100%}
+img{display:block;width:100%;height:170px;object-fit:cover;border-radius:6px;margin-bottom:12px}.row img{width:64px;height:64px;margin:0 12px 0 0}.row div{margin-right:auto}
+section>img{height:auto}
+.grid{grid-template-columns:1fr}
+.item{display:flow-root}
+.item img{float:left;width:38%;max-width:260px;height:auto;margin:0 16px 8px 0}
+.item h3{margin-top:0}
+/* Tema psy techno */
+:root{--bg:#07000f;--card:#16052bcc;--acc:#ff2bd6;--cian:#b6ff00;--line:#ff2bd677}
+body{background:linear-gradient(#b6ff000d 1px,transparent 1px) 0 0/100% 34px,linear-gradient(90deg,#ff2bd612 1px,transparent 1px) 0 0/34px 100%,var(--bg)}
+header{position:relative;isolation:isolate;overflow:hidden;min-height:75vh;text-align:center}
+header::before{content:"";position:absolute;z-index:-2;width:160vmax;height:160vmax;left:50%;top:50%;translate:-50% -50%;background:repeating-conic-gradient(#3b0a7a 0 8deg,#07000f 8deg 16deg,#8a0f8f 16deg 20deg,#07000f 20deg 30deg);animation:giro 60s linear infinite}
+header::after{content:"";position:absolute;z-index:-1;inset:0;background:repeating-radial-gradient(circle,transparent 0 34px,#07000fbb 34px 52px),radial-gradient(circle,#07000f66,var(--bg) 75%)}
+@keyframes giro{to{rotate:1turn}}
+nav{justify-content:center}nav a{text-decoration:none;border-bottom:2px solid var(--cian)}
+h1{font-family:'Rubik Glitch',system-ui,sans-serif;font-weight:400;color:#fff;text-shadow:3px 0 var(--acc),-3px 0 var(--cian),0 0 28px var(--acc);margin-top:14vh}
+h2{border-bottom:1px solid var(--line);padding-bottom:8px}
+.eq{margin-top:28px}
+.row,.item{clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));border:1px solid var(--line);border-left:4px solid var(--cian)}
+button,.btn{border-radius:0;text-transform:none}
+@media(prefers-reduced-motion:reduce){header::before{animation:none}}
+dialog{width:min(440px,92vw);background:#16052b;color:var(--ink);border:1px solid var(--acc);box-shadow:0 0 30px var(--acc)}
+dialog::backdrop{background:#000c}
+dialog input,dialog textarea{display:block;width:100%;font:inherit;padding:8px;margin:4px 0 12px;background:#07000f;color:inherit;border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+<nav><a href="#radio">Emisoras</a><a href="#cartelera">Cartelera</a><a href="#tienda">Tienda</a><a href="#alianzas">Alianzas</a><a href="#contacto">Contacto</a></nav>
+<h1 id="nombre"></h1>
+<p>DJs, eventos y música electrónica. Elige tu estación y dale play.</p>
+<div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</header>
+<section id="radio"><h2>Emisoras</h2><div class="chips" id="filtros"></div><div id="estaciones"></div></section>
+<section id="cartelera"><h2>Cartelera</h2><div class="grid" id="eventos"></div></section>
+<section id="tienda"><h2>Tienda</h2><div class="grid" id="productos"></div></section>
+<section id="alianzas"><h2>Alianzas</h2><div class="grid" id="aliados"></div></section>
+<section id="contacto"><h2>Contacto</h2><p>Escríbenos para anunciar un evento, pedir una canción o comprar.</p><button id="abrir">Dejar un mensaje</button></section>
+<dialog id="ventana"><h2>Contáctanos</h2>
+<form id="forma">
+<label>Correo<input name="correo" type="email" required maxlength="120"></label>
+<label>Teléfono<input name="telefono" type="tel" maxlength="30"></label>
+<label>Comentario<textarea name="comentario" rows="4" required maxlength="1000"></textarea></label>
+<p>Usaremos tus datos solo para responderte. El mensaje se envía mediante Supabase y FormSubmit.</p>
+<p id="estado" role="status"></p>
+<button>Enviar mensaje</button> <button type="button" id="cerrar">Cerrar</button>
+</form></dialog>
+<div id="player"><p id="ahora" aria-live="polite">Ninguna emisora sonando</p><audio id="audio" controls></audio></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+/* ===== EDITA SOLO ESTA PARTE ===== */
+const NOMBRE = "ELEKTROPHILIA";
+const CORREO = "elektrophilia.contacto@gmail.com";
+// url: el enlace directo de audio de cada estación
+const ESTACIONES = [
+  {nombre:"Pulso Electrónico", genero:"Electrónica", url:"https://stream.zeno.fm/e83uvud4pzzuv"},
+  {nombre:"Pop al Día", genero:"Pop", url:"https://stream.zeno.fm/ank9mm7rb2zuv"},
+  {nombre:"Ola K", genero:"K-pop", url:"https://stream.zeno.fm/k1q1pkqta2zuv"}
+];
+const EVENTOS = [
+  {titulo:"Noche electrónica (ejemplo)", tipo:"DJ set", fecha:"Fecha por confirmar", texto:"Lugar y detalles."},
+  {titulo:"Festival neón (ejemplo)", tipo:"Festival", fecha:"Fecha por confirmar", texto:"Lugar y detalles."}
+];
+const PRODUCTOS = [
+  {nombre:"Producto de ejemplo", precio:"$0 MXN", texto:"Descripción breve."}
+];
+// Para agregar una alianza, copia una línea completa y cambia sus datos.
+// enlace: página o red social que empiece con https:// (o déjalo en "")
+const ALIANZAS = [
+  {nombre:"Restaurante de ejemplo", tipo:"Restaurante", texto:"Promoción o descripción.", enlace:""},
+  {nombre:"Hotel de ejemplo", tipo:"Hotel", texto:"Promoción o descripción.", enlace:""},
+  {nombre:"Antro de ejemplo", tipo:"Antro o bar", texto:"Promoción o descripción.", enlace:""}
+];
+/* ================================= */
+
+(async()=>{
+if(typeof db!=="undefined" && db){
+  const {data,error}=await db.from("contenido").select().order("id");
+  if(!error) for(const [s,l] of Object.entries({estaciones:ESTACIONES,eventos:EVENTOS,productos:PRODUCTOS,alianzas:ALIANZAS}))
+    l.splice(0,l.length,...data.filter(f=>f.seccion===s).map(f=>f.datos));
+  if(!error) for(const {datos} of data.filter(f=>f.seccion==="portadas")){
+    const h=document.querySelector(`section[id="${CSS.escape(datos.seccion.toLowerCase())}"] h2`);
+    if(h&&datos.imagen){const i=document.createElement("img");i.src=datos.imagen;i.alt="";h.after(i)}
+  }
+}
+
+const $ = id => document.getElementById(id);
+$("audio").onplaying=()=>document.body.classList.add("sonando");
+["pause","waiting","error","emptied"].forEach(n=>$("audio").addEventListener(n,()=>document.body.classList.remove("sonando")));
+function el(tag, texto, clase){const e=document.createElement(tag);if(texto)e.textContent=texto;if(clase)e.className=clase;return e}
+function foto(donde,d,alt){if(d.imagen){const i=el("img");i.src=d.imagen;i.alt=alt;donde.prepend(i)}}
+function contacto(c,d){
+  if(d.costo)c.append(el("p","Costo: "+d.costo));
+  const v=(d.contacto||"").trim();if(!v)return;
+  const tel=v.replace(/[\s().-]/g,"");
+  const href=/^https:\/\//.test(v)?v:/^[^\s@]+@[^\s@]+$/.test(v)?"mailto:"+v:/^\+?\d{8,15}$/.test(tel)?"tel:"+tel:"";
+  const p=el("p","Contacto: "),x=el(href?"a":"span",v);if(href)x.href=href;p.append(x);c.append(p);
+}
+const mail = asunto => `mailto:${CORREO}?subject=${encodeURIComponent(asunto)}`;
+
+document.title = $("nombre").textContent = NOMBRE;
+function abrir(texto){$("estado").textContent="";if(texto)$("forma").comentario.value=texto;$("ventana").showModal()}
+$("abrir").onclick=()=>abrir();$("cerrar").onclick=()=>$("ventana").close();
+$("forma").onsubmit=async e=>{
+  e.preventDefault();const f=e.target,b=f.querySelector("button");
+  if(typeof db==="undefined"||!db){$("estado").textContent="No se pudo conectar. Intenta más tarde.";return}
+  b.disabled=true;$("estado").textContent="Enviando…";
+  const datos=Object.fromEntries(new FormData(f));
+  const {error}=await db.from("mensajes").insert(datos);
+  // Copia al correo mediante FormSubmit
+  let enviado=false;
+  try{
+    const r=await fetch("https://formsubmit.co/ajax/elektrophilia.contacto@gmail.com",{method:"POST",
+      headers:{"Content-Type":"application/json",Accept:"application/json"},
+      body:JSON.stringify({...datos,_replyto:datos.correo,_subject:"Nuevo mensaje en ELEKTROPHILIA"})});
+    enviado=r.ok && String((await r.json()).success)==="true";
+  }catch(x){}
+  b.disabled=false;
+  if(error && !enviado){$("estado").textContent="No se pudo enviar: "+error.message;return}
+  f.reset();$("estado").textContent="Mensaje enviado. ¡Gracias!";
+};
+
+function tocar(s){
+  if(!s.url){$("ahora").textContent=`Falta el enlace de audio de ${s.nombre}`;return}
+  $("audio").src=s.url;
+  $("ahora").textContent=`Conectando con ${s.nombre}…`;
+  $("audio").play().then(()=>$("ahora").textContent=`Sonando: ${s.nombre}`)
+    .catch(()=>$("ahora").textContent=`No se pudo reproducir ${s.nombre}. Revisa el enlace.`);
+}
+
+function lista(genero){
+  $("estaciones").replaceChildren(...ESTACIONES.filter(s=>genero==="Todas"||s.genero===genero).map(s=>{
+    const fila=el("div","","row"), info=el("div"), b=el("button","Escuchar");
+    info.append(el("strong",s.nombre),el("p",s.genero));
+    b.onclick=()=>tocar(s);
+    fila.append(info,b);foto(fila,s,"");return fila;
+  }));
+  [...$("filtros").children].forEach(b=>b.setAttribute("aria-pressed",b.textContent===genero));
+}
+["Todas",...new Set(ESTACIONES.map(s=>s.genero))].forEach(g=>{
+  const b=el("button",g);b.onclick=()=>lista(g);$("filtros").append(b);
+});
+lista("Todas");
+
+EVENTOS.forEach(e=>{const c=el("article","","item");c.append(el("h3",e.titulo),el("p",`${e.tipo}, ${e.fecha}`),el("p",e.texto));contacto(c,e);foto(c,e,e.titulo);$("eventos").append(c)});
+PRODUCTOS.forEach(p=>{const c=el("article","","item"),a=el("a","Pedir","btn");a.href="#contacto";a.onclick=ev=>{ev.preventDefault();abrir("Quiero: "+p.nombre)};c.append(el("h3",p.nombre),el("strong",p.precio),el("p",p.texto),a);contacto(c,p);foto(c,p,p.nombre);$("productos").append(c)});
+ALIANZAS.forEach(x=>{const c=el("article","","item");c.append(el("h3",x.nombre),el("strong",x.tipo),el("p",x.texto));
+  if(x.enlace){const a=el("a","Visitar","btn");a.href=x.enlace;a.target="_blank";a.rel="noopener";c.append(a)}
+  foto(c,x,x.nombre);$("aliados").append(c)});
+})();
+</script>
+</body>
+</html>
