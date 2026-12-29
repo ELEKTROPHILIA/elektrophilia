@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel ELEKTROPHILIA</title>
+<style>
+body{margin:auto;max-width:640px;padding:20px;background:#12022b;color:#f6eaff;font:17px/1.5 system-ui,sans-serif}
+input,select,button{font:inherit;padding:10px;margin:5px 0;border-radius:4px;border:1px solid #e04bff;width:100%;box-sizing:border-box}
+input,select{background:#220849;color:inherit}button{background:#e04bff;color:#12022b;font-weight:700;cursor:pointer}
+li{margin:14px 0}li button{width:auto;margin-right:8px}[hidden]{display:none}
+</style></head><body>
+<h1>Panel ELEKTROPHILIA</h1>
+<div id="login"><input id="email" type="email" placeholder="Correo" autocomplete="username"><input id="clave" type="password" placeholder="Contraseña" autocomplete="current-password"><button id="entrar">Entrar</button></div>
+<p id="aviso" role="status" style="position:fixed;left:0;right:0;bottom:0;margin:0;background:#3df5ff;color:#12022b;padding:10px"></p>
+<div id="panel" hidden style="padding-bottom:60px">
+  <select id="seccion" aria-label="Sección"></select>
+  <div id="campos"></div>
+  <button id="guardar">Guardar</button><button id="limpiar">Cancelar edición</button>
+  <ul id="lista"></ul>
+  <h2>Mensajes recibidos</h2><button id="ver">Actualizar mensajes</button><ul id="mensajes"></ul>
+  <h2>Chat</h2><button id="verChat">Actualizar chat</button><ul id="chatLista"></ul>
+  <button id="salir">Cerrar sesión</button>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+const CAMPOS={estaciones:["nombre","genero","url"],eventos:["titulo","tipo","fecha","texto","costo","contacto"],productos:["nombre","precio","texto","contacto"],alianzas:["nombre","tipo","texto","enlace"],portadas:["seccion"],videos:["titulo","enlace","descripcion","chat"]};
+const $=id=>document.getElementById(id);
+let editando=null;
+const aviso=t=>{$("aviso").textContent=t;$("aviso").hidden=!t};
+aviso("");
+function boton(t,f){const b=document.createElement("button");b.textContent=t;b.onclick=f;return b}
+function formulario(datos={}){
+  $("campos").replaceChildren(...CAMPOS[$("seccion").value].map(c=>{const i=document.createElement("input");i.name=i.placeholder=c;i.setAttribute("aria-label",c);i.value=datos[c]||"";return i}));
+  if($("seccion").value==="portadas")$("campos").firstChild.placeholder="radio, cartelera, tienda, alianzas o contacto";
+  const url=document.createElement("input"),foto=document.createElement("input");
+  url.name="imagen";url.placeholder="imagen (sube una foto abajo)";url.value=datos.imagen||"";
+  foto.type="file";foto.accept="image/*";foto.setAttribute("aria-label","Subir foto");
+  const subir=async f=>{
+    if(!f||!db)return;
+    aviso("Preparando foto…");
+    try{
+      const img=new Image();img.src=URL.createObjectURL(f);await img.decode();
+      const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement("canvas");
+      c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      f=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));
+      if(!f)throw 0;
+    }catch(e){return aviso("No pude leer esa imagen. Prueba con una captura de pantalla de la foto.")}
+    if(f.size>3e6)return aviso("La foto pesa más de 3 MB. Usa una más ligera.");
+    aviso("Subiendo foto…");$("guardar").disabled=true;
+    const ruta=Date.now()+"."+f.type.split("/")[1];
+    const {error}=await db.storage.from("imagenes").upload(ruta,f);
+    $("guardar").disabled=false;
+    if(error)return aviso("No se pudo subir: "+error.message);
+    url.value=db.storage.from("imagenes").getPublicUrl(ruta).data.publicUrl;
+    aviso("Foto lista. Ahora toca Guardar.");
+  };
+  foto.onchange=()=>subir(foto.files[0]);
+  window.ondragover=e=>e.preventDefault();
+  window.ondrop=e=>{e.preventDefault();subir(e.dataTransfer.files[0])};
+  window.onpaste=e=>{const f=e.clipboardData.files[0];if(f){e.preventDefault();subir(f)}};
+  const nota=document.createElement("p");nota.textContent="También puedes arrastrar la foto aquí, o copiarla y pegarla (Ctrl+V o ⌘V).";
+  $("campos").append(url,foto,nota);
+  if($("seccion").value==="videos"){
+    url.remove();foto.remove();nota.remove();
+    const sel=document.createElement("select");sel.name="chat";sel.setAttribute("aria-label","Chat en vivo");
+    sel.add(new Option("Chat desactivado","no"));sel.add(new Option("Chat activado","si"));
+    sel.value=datos.chat==="si"?"si":"no";
+    $("campos").querySelector("input[name=chat]").replaceWith(sel);
+  }
+}
+async function cargar(){
+  const {data,error}=await db.from("contenido").select().eq("seccion",$("seccion").value).order("id");
+  if(error)return aviso("No se pudo cargar: "+error.message);
+  $("lista").replaceChildren(...data.map(f=>{
+    const li=document.createElement("li");
+    li.append((f.datos.nombre||f.datos.titulo||f.datos.seccion)+" ",document.createElement("br"),
+      boton("Editar",()=>{editando=f.id;formulario(f.datos);scrollTo(0,0)}),
+      boton("Borrar",async e=>{
+        if(e.target.textContent==="Borrar"){e.target.textContent="Confirmar borrado";return}
+        const r=await db.from("contenido").delete().eq("id",f.id).select();
+        aviso(r.error||!r.data.length?"No se pudo borrar":"Borrado");cargar();
+      }));
+    return li;
+  }));
+}
+async function mensajes(){
+  const {data,error}=await db.from("mensajes").select().order("id",{ascending:false});
+  if(error)return aviso("No se pudieron cargar los mensajes: "+error.message);
+  $("mensajes").replaceChildren(...data.map(m=>{
+    const li=document.createElement("li");li.style.whiteSpace="pre-wrap";
+    li.append(`${new Date(m.creado).toLocaleString("es-MX")}\n${m.correo} ${m.telefono||""}\n${m.comentario}\n`,
+      boton("Borrar",async e=>{
+        if(e.target.textContent==="Borrar"){e.target.textContent="Confirmar borrado";return}
+        await db.from("mensajes").delete().eq("id",m.id);mensajes();
+      }));
+    return li;
+  }));
+}
+function reiniciar(){editando=null;formulario();cargar()}
+function mostrar(dentro){$("login").hidden=dentro;$("panel").hidden=!dentro;if(dentro){reiniciar();mensajes()}}
+$("ver").onclick=mensajes;
+async function moderar(){
+  const {data,error}=await db.from("chat").select().order("id",{ascending:false}).limit(100);
+  if(error)return aviso("No se pudo cargar el chat: "+error.message);
+  $("chatLista").replaceChildren(...data.map(m=>{
+    const li=document.createElement("li");
+    li.append(m.nombre+": "+m.texto+" ",boton("Borrar",async()=>{await db.from("chat").delete().eq("id",m.id);moderar()}));
+    return li;
+  }));
+}
+$("verChat").onclick=moderar;
+Object.keys(CAMPOS).forEach(s=>$("seccion").add(new Option(s,s)));
+$("seccion").onchange=reiniciar;$("limpiar").onclick=reiniciar;
+$("guardar").onclick=async()=>{
+  const datos=Object.fromEntries([...$("campos").querySelectorAll("input:not([type=file]),select")].map(i=>[i.name,i.value.trim()]));
+  if(!Object.values(datos)[0])return aviso("Escribe al menos el nombre o título");
+  const fila={seccion:$("seccion").value,datos};
+  const q=editando?db.from("contenido").update(fila).eq("id",editando):db.from("contenido").insert(fila);
+  aviso("Guardando…");
+  const r=await q.select();
+  if(r.error||!r.data.length)return aviso("No se pudo guardar: "+(r.error?r.error.message:"no se modificó ningún registro"));
+  reiniciar();aviso("Guardado");
+};
+if(!db){aviso("Falta completar config.js o no cargó la conexión.");$("login").hidden=true}
+else{
+  $("entrar").onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:$("email").value,password:$("clave").value});if(error)return aviso("Correo o contraseña incorrectos, o usuario sin confirmar.");aviso("");mostrar(true)};
+  $("salir").onclick=async()=>{await db.auth.signOut();mostrar(false)};
+  db.auth.getSession().then(({data})=>{if(data.session)mostrar(true)});
+}
+</script><script>window.onerror=m=>{document.body.append("Error: "+m)};window.onunhandledrejection=e=>{document.body.append("Error: "+e.reason)};</script>
+</body></html>
